@@ -1,0 +1,184 @@
+HTML
+
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GOL TV | Maç Merkezi</title>
+<style>
+:root{--bg:#101114;--panel:#1b1d22;--line:#30333b;--yellow:#ffd21a;--red:#e9271b;--muted:#b8bbc4;--green:#39d98a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f7f7f8;font:15px Arial,sans-serif}
+header{background:var(--red);padding:15px 4%;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.logo{font-size:27px;font-weight:900;letter-spacing:1px}
+.logo span{color:#171717}
+nav a{color:white;text-decoration:none;margin-left:18px;font-weight:bold;font-size:13px}
+.wrap{width:min(1050px,94%);margin:auto}
+.hero{padding:24px 0 10px}
+.hero h1{margin:0 0 7px;font-size:28px}
+.muted{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}
+.tabs button,.btn{border:0;border-radius:6px;padding:11px 15px;background:#2b2e35;color:white;font-weight:bold;cursor:pointer;white-space:nowrap}
+.tabs button.active,.btn.primary{background:var(--yellow);color:#171717}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px}
+.match{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow:hidden}
+.mhead{padding:14px 15px;display:flex;justify-content:space-between;gap:10px}
+.league{color:var(--muted);font-size:12px;margin-bottom:7px}
+.teams{font-weight:800;font-size:18px}
+.status{font-size:11px;font-weight:bold;color:var(--green);white-space:nowrap}
+.mfoot{border-top:1px solid var(--line);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.smallbtn{background:#30343c;color:#fff;border:0;padding:8px 11px;border-radius:5px;cursor:pointer}
+.side,.admin{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0;height:max-content}
+.side h3,.admin h3{margin:0 0 12px}
+.ad{border:1px dashed #656a75;color:var(--muted);padding:22px;text-align:center;border-radius:8px;margin:12px 0;font-size:12px}
+.player{aspect-ratio:16/9;background:#08090b;border:1px solid #393d45;border-radius:8px;display:grid;place-items:center;text-align:center;padding:18px;color:var(--muted);margin:10px 0}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+input{width:100%;background:#101216;border:1px solid #414650;color:white;padding:10px;border-radius:6px}
+.admin{margin-top:22px}
+.admin form{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.admin .wide{grid-column:1/-1}
+.empty{color:var(--muted);padding:18px;text-align:center}
+.disclaimer{font-size:12px;color:var(--muted);line-height:1.5}
+footer{text-align:center;padding:28px;color:var(--muted);font-size:12px}
+@media(max-width:760px){
+nav{display:none}
+.layout{grid-template-columns:1fr}
+.admin form{grid-template-columns:1fr}
+.admin .wide{grid-column:auto}
+.teams{font-size:16px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">GOL <span>TV</span></div>
+<nav>
+<a href="#matches">MAÇLAR</a>
+<a href="#watch">CANLI İZLE</a>
+<a href="#admin">YÖNETİM</a>
+</nav>
+<b>⚽</b>
+</header>
+<main class="wrap">
+<div class="hero">
+<h1>Maç Merkezi</h1>
+<div class="muted">Fikstürünü takip et, izinli yayınları tek yerden aç.</div>
+</div>
+<div class="ad">GOL TV</div>
+<div class="tabs" id="filters">
+<button class="active" data-filter="all">TÜM MAÇLAR</button>
+<button data-filter="live">CANLI</button>
+<button data-filter="today">BUGÜN</button>
+<button data-filter="upcoming">YAKLAŞAN</button>
+</div>
+<div class="layout">
+<section id="matches">
+<div id="matchList"></div>
+</section>
+<aside>
+<div class="side" id="watch">
+<h3>📺 Seçili yayın</h3>
+<div id="selectedTitle" class="muted">İzlemek için bir maç seç.</div>
+<div class="player" id="player">Yayın seçilmedi</div>
+<div class="disclaimer">Yalnızca kendi ürettiğiniz veya yayınlama hakkına sahip olduğunuz görüntüleri ekleyin.</div>
+</div>
+</aside>
+</div>
+<section class="admin" id="admin">
+<h3>Yönetici: Maç ekle</h3>
+<p class="muted">Eklediğiniz maçlar bu tarayıcıda saklanır.</p>
+<form id="addForm">
+<div><label>Lig / organizasyon</label><input id="league" required placeholder="Örn. Süper Lig"></div>
+<div><label>Maç tarihi ve saati</label><input id="date" type="datetime-local" required></div>
+<div><label>Ev sahibi</label><input id="home" required placeholder="Takım adı"></div>
+<div><label>Deplasman</label><input id="away" required placeholder="Takım adı"></div>
+<div class="wide"><label>İzinli canlı yayın URL'si</label><input id="url" type="url" placeholder="https://..."></div>
+<div class="wide"><button class="btn primary" type="submit">+ Maçı listeye ekle</button></div>
+</form>
+</section>
+</main>
+<footer>© 2026 GOL TV · Yayınlar uygun yayın haklarıyla eklenmelidir.</footer>
+<script>
+const seed=[
+{league:"Türkiye · Örnek fikstür",home:"Ev Sahibi",away:"Deplasman",date:"",url:"",status:"Yaklaşan"}
+];
+let games=JSON.parse(localStorage.getItem("goltvgames")||"null")||seed;
+let filter="all";
+const list=document.getElementById("matchList");
+
+function save(){
+localStorage.setItem("goltvgames",JSON.stringify(games));
+}
+function escapeHtml(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function render(){
+list.innerHTML="";
+const now=new Date();
+const rows=games.map((g,i)=>({...g,i})).filter(g=>{
+if(filter==="all")return true;
+if(filter==="live")return g.status==="Canlı";
+if(!g.date)return filter==="upcoming";
+const d=new Date(g.date);
+return filter==="today"?d.toDateString()===now.toDateString():d>=now;
+});
+if(!rows.length){
+list.innerHTML='<div class="empty">Bu filtrede maç bulunamadı. Yönetim bölümünden maç ekleyebilirsin.</div>';
+return;
+}
+rows.forEach(g=>{
+const date=g.date?new Date(g.date).toLocaleString("tr-TR"):"Tarih girilmedi";
+const el=document.createElement("article");
+el.className="match";
+el.innerHTML=`<div class="mhead"><div><div class="league">${escapeHtml(g.league)} · ${date}</div><div class="teams">${escapeHtml(g.home)} – ${escapeHtml(g.away)}</div></div><div class="status">● ${escapeHtml(g.status||"YAYIN BEKLENİYOR")}</div></div><div class="mfoot"><span class="muted">${g.url?"Yayın bağlantısı mevcut":"Henüz yayın bağlantısı yok"}</span><button class="smallbtn" data-watch="${g.i}">Maçı aç</button></div>`;
+list.appendChild(el);
+});
+}
+list.addEventListener("click",e=>{
+const b=e.target.closest("[data-watch]");
+if(!b)return;
+const g=games[+b.dataset.watch];
+document.getElementById("selectedTitle").textContent=g.home+" – "+g.away;
+const p=document.getElementById("player");
+p.innerHTML="";
+if(g.url){
+const u=document.createElement("a");
+u.href=g.url;
+u.target="_blank";
+u.rel="noopener";
+u.textContent="İzinli yayın bağlantısını aç";
+u.style.color="#ffd21a";
+p.appendChild(u);
+}else{
+p.textContent="Bu maç için henüz yayın bağlantısı eklenmedi.";
+}
+});
+document.getElementById("filters").addEventListener("click",e=>{
+const b=e.target.closest("button[data-filter]");
+if(!b)return;
+filter=b.dataset.filter;
+document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("active",x===b));
+render();
+});
+document.getElementById("addForm").addEventListener("submit",e=>{
+e.preventDefault();
+games.unshift({
+league:document.getElementById("league").value,
+home:document.getElementById("home").value,
+away:document.getElementById("away").value,
+date:document.getElementById("date").value,
+url:document.getElementById("url").value,
+status:"Yaklaşan"
+});
+save();
+e.target.reset();
+filter="all";
+document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("active",x.dataset.filter==="all"));
+render();
+alert("Maç listeye eklendi.");
+});
+render();
+</script>
+</body>
+</html>
