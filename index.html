@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOL TV — Canlı Maç Merkezi ve Özetler</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #13171d;
+      --panel-2: #191e26;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --line: #262d38;
+      --accent: #eab308;
+      --accent-text: #111827;
+      --danger: #ef4444;
+      --ok: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .hero-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .ad-box {
+      background: var(--panel);
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      margin: 14px 0;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      color: var(--muted);
+      padding: 8px 12px;
+      white-space: nowrap;
+      font-size: 0.85rem;
+    }
+
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .match-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .match-card:hover,
+    .match-card.selected {
+      border-color: var(--accent);
+      background: var(--panel-2);
+    }
+
+    .match-league {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .match-teams {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .match-meta {
+      text-align: right;
+      font-size: 0.82rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .badge-canli {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .badge-bugun {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .badge-yaklasan {
+      background: rgba(234, 179, 8, 0.15);
+      color: #fde047;
+      border: 1px solid rgba(234, 179, 8, 0.35);
+    }
+
+    .card-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .selected-match-name {
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .channel-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+      font-size: 0.9rem;
+    }
+
+    .channel-item:first-of-type {
+      margin-top: 8px;
+    }
+
+    .channel-item a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .admin-panel {
+      display: none;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .admin-panel.open {
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .empty-msg {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">GOL TV</div>
+  </header>
+
+  <main class="container">
+    <h1 class="hero-title">Maç Merkezi · Trendyol 1. Lig ve Özetler</h1>
+
+    <div class="top-actions">
+      <button id="refreshBtn" type="button">Listeyi yenile</button>
+      <button id="adminToggleBtn" type="button">Yönetici paneli</button>
+    </div>
+
+    <section id="adminPanel" class="admin-panel">
+      <h3>Yönetici Paneli — Maç Ekle</h3>
+      <form id="addMatchForm" class="form-grid">
+        <input type="text" id="homeTeam" placeholder="Ev sahibi takım (örn. Amed SK)" required />
+        <input type="text" id="awayTeam" placeholder="Deplasman takım (örn. Sakaryaspor)" required />
+        <input type="text" id="matchTime" placeholder="Saat / Skor (örn. 20:00 veya 1 - 0)" required />
+        <select id="matchStatus">
+          <option value="canli">CANLI</option>
+          <option value="bugun">BUGÜN</option>
+          <option value="yaklasan">YAKLAŞAN</option>
+        </select>
+        <input type="url" id="summaryUrl" placeholder="Özet / Resmi bağlantı (https://...)" />
+        <button type="submit" class="btn-accent">Maçı Listeye Ekle</button>
+      </form>
+    </section>
+
+    <div class="ad-box">REKLAM ALANI</div>
+
+    <nav class="tabs" id="filterTabs">
+      <button class="tab active" data-filter="all" type="button">TÜM MAÇLAR</button>
+      <button class="tab" data-filter="canli" type="button">CANLI</button>
+      <button class="tab" data-filter="bugun" type="button">BUGÜN</button>
+      <button class="tab" data-filter="yaklasan" type="button">YAKLAŞAN</button>
+    </nav>
+
+    <section id="matchList" class="match-list"></section>
+
+    <section class="card-box">
+      <div class="panel-title">📺 Maç Paneli</div>
+      <div id="selectedMatchText" class="selected-match-name">Maç seçilmedi</div>
+      <div class="panel-actions">
+        <button id="summaryBtn" class="btn-accent" type="button">Özet & Anlatım</button>
+        <button id="officialBtn" type="button">Resmi Yayın</button>
+      </div>
+      <p class="panel-note">
+        Resmi yayıncı kuruluşların sağladığı ücretsiz bağlantılar üzerinden yayın ve özetlere ulaşabilirsiniz.
+      </p>
+      <div class="ad-box">REKLAM ALANI</div>
+    </section>
+
+    <section class="card-box">
+      <div class="panel-title">🔒 Ücretsiz Resmi Canlı Yayın ve Özet Kanalları</div>
+      <div class="channel-item">
+        <span>TFF Resmi YouTube Kanalı (Özetler)</span>
+        <a href="https://www.youtube.com/@TFF" target="_blank" rel="noopener noreferrer">Aç</a>
+      </div>
+      <div class="channel-item">
+        <span>TRT Spor Resmi Sayfası</span>
+        <a href="https://www.trtspor.com.tr" target="_blank" rel="noopener noreferrer">Aç</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "goltv_maclar_v1";
+    const ADMIN_PIN = "1234";
+
+    const defaultMatches = [
+      {
+        id: 1,
+        league: "Trendyol 1. Lig",
+        home: "Amed SK",
+        away: "Çorum FK",
+        time: "19:00",
+        status: "bugun",
+        url: "https://www.youtube.com/@TFF"
+      },
+      {
+        id: 2,
+        league: "Trendyol 1. Lig",
+        home: "Kocaelispor",
+        away: "Bandırmaspor",
+        time: "2 - 1 (68')",
+        status: "canli",
+        url: "https://www.trtspor.com.tr"
+      },
+      {
+        id: 3,
+        league: "Trendyol 1. Lig",
+        home: "Erzurumspor FK",
+        away: "Gençlerbirliği",
+        time: "Yarın 16:00",
+        status: "yaklasan",
+        url: "https://www.youtube.com/@TFF"
+      }
+    ];
+
+    let matches = loadMatches();
+    let activeFilter = "all";
+    let selectedMatch = null;
+    let adminUnlocked = false;
+
+    function loadMatches() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultMatches));
+        return [...defaultMatches];
+      }
+      try {
+        return JSON.parse(saved);
+      } catch {
+        return [...defaultMatches];
+      }
+    }
+
+    function saveMatches() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
+    }
+
+    function getBadgeHtml(status) {
+      if (status === "canli") return '<span class="badge badge-canli">CANLI</span>';
+      if (status === "bugun") return '<span class="badge badge-bugun">BUGÜN</span>';
+      return '<span class="badge badge-yaklasan">YAKLAŞAN</span>';
+    }
+
+    function renderMatches() {
+      const listEl = document.getElementById("matchList");
+      const filtered = activeFilter === "all"
+        ? matches
+        : matches.filter((m) => m.status === activeFilter);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty-msg">Bu kategoride gösterilecek maç bulunamadı.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((m) => {
+        const isSelected = selectedMatch && selectedMatch.id === m.id ? "selected" : "";
+        return `
+          <article class="match-card ${isSelected}" data-id="${m.id}">
+            <div>
+              <div class="match-league">${m.league}</div>
+              <div class="match-teams">${m.home} vs ${m.away}</div>
+            </div>
+            <div class="match-meta">
+              <div>${m.time}</div>
+              ${getBadgeHtml(m.status)}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".match-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const id = Number(card.dataset.id);
+          const found = matches.find((item) => item.id === id);
+          if (found) {
+            selectedMatch = found;
+            document.getElementById("selectedMatchText").textContent =
+              `${found.home} vs ${found.away} (${found.time})`;
+            renderMatches();
+          }
+        });
+      });
+    }
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeFilter = tab.dataset.filter;
+        renderMatches();
+      });
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      matches = loadMatches();
+      renderMatches();
+    });
+
+    document.getElementById("adminToggleBtn").addEventListener("click", () => {
+      const panel = document.getElementById("adminPanel");
+      if (!adminUnlocked) {
+        const pin = prompt("Yönetici PIN kodunu girin:");
+        if (pin !== ADMIN_PIN) {
+          alert("Hatalı PIN.");
+          return;
+        }
+        adminUnlocked = true;
+      }
+      panel.classList.toggle("open");
+    });
+
+    document.getElementById("addMatchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const home = document.getElementById("homeTeam").value.trim();
+      const away = document.getElementById("awayTeam").value.trim();
+      const time = document.getElementById("matchTime").value.trim();
+      const status = document.getElementById("matchStatus").value;
+      const url = document.getElementById("summaryUrl").value.trim() || "https://www.youtube.com/@TFF";
+
+      const newMatch = {
+        id: Date.now(),
+        league: "Trendyol 1. Lig",
+        home,
+        away,
+        time,
+        status,
+        url
+      };
+
+      matches.unshift(newMatch);
+      saveMatches();
+      renderMatches();
+      e.target.reset();
+    });
+
+    document.getElementById("summaryBtn").addEventListener("click", () => {
+      if (!selectedMatch) {
+        alert("Önce listeden bir maç seçin.");
+        return;
+      }
+      window.open(selectedMatch.url, "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("officialBtn").addEventListener("click", () => {
+      if (!selectedMatch) {
+        alert("Önce listeden bir maç seçin.");
+        return;
+      }
+      window.open("https://www.tff.org", "_blank", "noopener,noreferrer");
+    });
+
+    renderMatches();
+  </script>
+</body>
+</html>
