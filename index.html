@@ -44,8 +44,14 @@ footer{text-align:center;padding:28px;color:var(--muted);font-size:12px}
 </form></section>
 </main><footer>© 2026 GOL TV · Maç verileri ve yayınlar, uygun veri/yayın haklarıyla bağlanmalıdır.</footer>
 <script>
-const seed=[
-{league:"Türkiye · Örnek fikstür",home:"Ev Sahibi",away:"Deplasman",date:"",url:"",status:"Yaklaşan"}
+const seed=[const seed=[
+  {league:"Trendyol 1. Lig",date:"2026-12-07T17:00:00+03:00",home:"Iğdır FK",away:"Sivasspor",stream:""},
+  {league:"Trendyol 1. Lig",date:"2026-12-07T17:00:00+03:00",home:"Mardin 1969",away:"Sarıyer",stream:""},
+  {league:"Trendyol 1. Lig",date:"2026-12-07T20:00:00+03:00",home:"Esenler Erokspor",away:"Pendikspor",stream:""},
+  {league:"Trendyol 1. Lig",date:"2026-12-07T20:00:00+03:00",home:"Karagümrük",away:"Vanspor FK",stream:""}
+];
+
+{
 ];
 let games=JSON.parse(localStorage.getItem("goltvgames")||"null")||seed;
 let filter="all", selected=-1;
