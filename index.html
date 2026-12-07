@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -16,6 +15,7 @@
       --accent: #eab308;
       --accent-text: #111827;
       --danger: #ef4444;
+      --ok: #22c55e;
     }
     * { box-sizing: border-box; }
     body {
@@ -94,7 +94,7 @@
     }
     .layout {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
+      grid-template-columns: 1.2fr 1fr;
       gap: 18px;
       align-items: start;
     }
@@ -103,13 +103,13 @@
         grid-template-columns: 1fr;
       }
     }
-    .panel, .side, .admin {
+    .panel, .side, .admin, .free-box {
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 16px;
     }
-    .side h3, .admin h3 {
+    .side h3, .admin h3, .free-box h3 {
       margin: 0 0 12px;
       font-size: 17px;
     }
@@ -145,9 +145,22 @@
       color: #fca5a5;
     }
     .teams {
-      font-size: 17px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
       font-weight: 700;
       margin-bottom: 8px;
+    }
+    .score-pill {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 14px;
+      color: var(--accent);
+      white-space: nowrap;
     }
     .mfoot {
       border-top: 1px solid var(--line);
@@ -182,6 +195,26 @@
       border-color: rgba(239, 68, 68, 0.45);
       color: #fca5a5;
     }
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .subtab {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .subtab.active {
+      color: var(--text);
+      border-color: var(--accent);
+    }
     .player-wrap {
       position: relative;
       padding-bottom: 56.25%;
@@ -199,26 +232,66 @@
       height: 100%;
       border: 0;
     }
-    .player-empty {
-      aspect-ratio: 16 / 9;
+    .player-empty, .summary-box {
+      min-height: 180px;
       background: #08090b;
       border: 1px solid var(--line);
       border-radius: 10px;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .player-empty {
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 18px;
-      color: var(--muted);
       gap: 10px;
+    }
+    .summary-box {
+      color: var(--text);
+      white-space: pre-line;
+    }
+    .free-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .free-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .free-card {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .free-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .free-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .free-tag {
+      font-size: 11px;
+      color: var(--ok);
+      font-weight: 700;
     }
     .note {
       font-size: 12px;
       color: var(--muted);
       margin-top: 10px;
     }
-    .admin {
+    .admin, .free-box {
       margin-top: 22px;
     }
     .admin form {
@@ -240,7 +313,7 @@
       font-size: 12px;
       margin-bottom: 5px;
     }
-    input, select {
+    input, select, textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
@@ -248,6 +321,11 @@
       background: var(--panel-2);
       color: var(--text);
       font-size: 14px;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 78px;
+      resize: vertical;
     }
     .form-actions {
       display: flex;
@@ -277,7 +355,7 @@
 
   <main class="wrap">
     <div class="hero">
-      <h1>Maç Merkezi</h1>
+      <h1>Maç Merkezi · Ücretsiz Yayın ve Özetler</h1>
       <button class="btn" id="resetSeedBtn" type="button">Varsayılana sıfırla</button>
     </div>
 
@@ -288,6 +366,7 @@
       <button class="tab-btn" data-filter="live" type="button">CANLI</button>
       <button class="tab-btn" data-filter="today" type="button">BUGÜN</button>
       <button class="tab-btn" data-filter="upcoming" type="button">YAKLAŞAN</button>
+      <button class="tab-btn" data-filter="finished" type="button">ÖZETLER (BİTTİ)</button>
     </div>
 
     <div class="layout">
@@ -296,17 +375,72 @@
       </section>
 
       <aside class="side">
-        <h3>📺 Seçili yayın</h3>
+        <h3>📺 Maç paneli</h3>
         <div id="selectedTitle" style="font-weight:700;margin-bottom:10px;color:var(--accent);">Maç seçilmedi</div>
+        <div class="subtabs">
+          <button class="subtab active" type="button" data-view="stream">Yayın</button>
+          <button class="subtab" type="button" data-view="summary">Özet &amp; anlatım</button>
+        </div>
         <div id="playerBox"></div>
         <p class="note">Yalnızca kendi ürettiğiniz veya yerleştirme/yayınlama hakkına sahip olduğunuz içerikleri ekleyin.</p>
         <div class="ad">REKLAM ALANI</div>
       </aside>
     </div>
 
+    <section class="free-box" id="freeChannels">
+      <h3>🔓 Ücretsiz Resmi Canlı Yayın ve Özet Kanalları</h3>
+      <p class="note" style="margin-top:0;margin-bottom:14px;">Ücretsiz erişilebilen resmi yayıncı ve özet sayfalarına hızlı geçiş bağlantıları:</p>
+      <div class="free-grid">
+        <div class="free-card">
+          <div>
+            <div class="free-tag">ÜCRETSİZ CANLI YAYIN</div>
+            <div class="free-title">TRT Spor Canlı Yayın</div>
+            <div class="free-desc">Resmi web yayını üzerinden ücretsiz spor yayınları ve programlar.</div>
+          </div>
+          <div>
+            <a class="btn primary" href="https://www.trtspor.com.tr/canli-yayin-izle/trt-spor" target="_blank" rel="noopener noreferrer">Yayını Aç</a>
+          </div>
+        </div>
+
+        <div class="free-card">
+          <div>
+            <div class="free-tag">ÜCRETSİZ CANLI YAYIN</div>
+            <div class="free-title">A Spor Canlı Yayın</div>
+            <div class="free-desc">Gündem, maç önü/sonu programları ve canlı spor yayınları.</div>
+          </div>
+          <div>
+            <a class="btn primary" href="https://www.canlitv.me/live/asporcanli" target="_blank" rel="noopener noreferrer">Yayını Aç</a>
+          </div>
+        </div>
+
+        <div class="free-card">
+          <div>
+            <div class="free-tag">MAÇ ÖZETLERİ</div>
+            <div class="free-title">TRT Spor Maç Özetleri</div>
+            <div class="free-desc">Yayın hakları dahilindeki özet videoları ve YouTube özet arşivi.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn" href="https://www.trtspor.com.tr/videolar/mac-ozetleri" target="_blank" rel="noopener noreferrer">Özet Sayfası</a>
+            <a class="btn" href="https://www.youtube.com/c/TRTSPOR/playlists" target="_blank" rel="noopener noreferrer">YouTube</a>
+          </div>
+        </div>
+
+        <div class="free-card">
+          <div>
+            <div class="free-tag">MAÇ ÖZETLERİ</div>
+            <div class="free-title">A Spor Maç Özetleri (YouTube)</div>
+            <div class="free-desc">Kupa ve ulusal/uluslararası müsabakalara ait resmi özet videoları.</div>
+          </div>
+          <div>
+            <a class="btn" href="https://www.youtube.com/@ASpor/videos" target="_blank" rel="noopener noreferrer">YouTube Kanalı</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="admin" id="admin">
-      <h3>Yönetici: Maç ekle</h3>
-      <p class="note" style="margin-top:0;margin-bottom:14px;">Bu prototipte eklediğiniz maçlar bu tarayıcıda saklanır.</p>
+      <h3 id="formHeading">Yönetici: Maç / özet ekle veya düzenle</h3>
+      <p class="note" style="margin-top:0;margin-bottom:14px;">Eklediğiniz maçlar, skorlar, özetler ve izinli YouTube linkleri bu tarayıcıda saklanır.</p>
       <form id="addForm">
         <div>
           <label for="league">Lig / organizasyon</label>
@@ -317,11 +451,16 @@
           <select id="status">
             <option value="Yaklaşan">Yaklaşan</option>
             <option value="Canlı">Canlı</option>
+            <option value="Bitti">Bitti</option>
           </select>
         </div>
         <div>
           <label for="date">Maç tarihi ve saati</label>
           <input id="date" type="datetime-local" value="2026-12-07T17:00" required />
+        </div>
+        <div>
+          <label for="score">Skor (opsiyonel)</label>
+          <input id="score" type="text" placeholder="Örn: 2 - 1 veya - : -" />
         </div>
         <div>
           <label for="home">Ev sahibi</label>
@@ -332,53 +471,66 @@
           <input id="away" type="text" placeholder="Örn: Sivasspor" required />
         </div>
         <div class="wide">
-          <label for="stream">İzinli YouTube yayın URL'si</label>
+          <label for="stream">İzinli YouTube yayın veya özet URL'si</label>
           <input id="stream" type="url" placeholder="https://www.youtube.com/watch?v=... veya https://youtu.be/..." />
         </div>
+        <div class="wide">
+          <label for="summary">Maç özeti / canlı anlatım notları</label>
+          <textarea id="summary" placeholder="Gol dakikaları, kırılma anları, kartlar ve maç sonu özet notları..."></textarea>
+        </div>
         <div class="wide form-actions">
-          <button class="btn primary" type="submit">Maçı kaydet</button>
+          <button class="btn primary" id="submitBtn" type="submit">Maçı kaydet</button>
+          <button class="btn" id="cancelEditBtn" type="button" style="display:none;">Düzenlemeyi iptal et</button>
         </div>
       </form>
     </section>
   </main>
 
-  <footer>© 2026 GOL TV · Maç verileri ve yayın bağlantıları</footer>
+  <footer>© 2026 GOL TV · Maç merkezi, ücretsiz kanallar ve özetler</footer>
 
   <script>
-    const STORAGE_KEY = "goltvgames_v2";
+    const STORAGE_KEY = "goltvgames_v5";
 
     const seed = [
       {
         league: "Trendyol 1. Lig",
         status: "Yaklaşan",
         date: "2026-12-07T17:00:00+03:00",
+        score: "- : -",
         home: "Alagöz Holding Iğdır FK",
         away: "Ekenler Beton Sivasspor",
-        stream: ""
+        stream: "",
+        summary: "Karşılaşma öncesi kadro ve form notları hazırlanıyor."
       },
       {
         league: "Trendyol 1. Lig",
         status: "Yaklaşan",
         date: "2026-12-07T17:00:00+03:00",
+        score: "- : -",
         home: "Mardin 1969 Spor",
         away: "SMS Grup Sarıyer",
-        stream: ""
+        stream: "",
+        summary: "Maç başladığında dakika notları ve özet satırları buraya eklenebilir."
       },
       {
         league: "Trendyol 1. Lig",
         status: "Yaklaşan",
         date: "2026-12-07T20:00:00+03:00",
+        score: "- : -",
         home: "Turka Esenler Erokspor",
         away: "Orfa Yapı Pendikspor",
-        stream: ""
+        stream: "",
+        summary: "Akşam seansı maç özeti ve öne çıkan anlar için hazır alan."
       },
       {
-        league: "Trendyol 1. Lig",
-        status: "Yaklaşan",
-        date: "2026-12-07T20:00:00+03:00",
-        home: "Mısırlı.com.tr Fatih Karagümrük",
-        away: "Artı Değer Van Spor FK",
-        stream: ""
+        league: "Ziraat Türkiye Kupası",
+        status: "Bitti",
+        date: "2026-12-03T13:30:00+03:00",
+        score: "Özet Hazır",
+        home: "Bitlis Spor 1916",
+        away: "Kasımpaşa",
+        stream: "https://www.youtube.com/watch?v=dOWJPRUZBWk",
+        summary: "Ziraat Türkiye Kupası 4. Tur karşılaşması özet videosu ve maç sonu notları."
       }
     ];
 
@@ -395,11 +547,17 @@
 
     let games = loadGames();
     let filter = "all";
+    let panelView = "stream";
     let selectedIndex = 0;
+    let editingIndex = null;
 
     const listEl = document.getElementById("matchList");
     const playerBoxEl = document.getElementById("playerBox");
     const selectedTitleEl = document.getElementById("selectedTitle");
+    const formEl = document.getElementById("addForm");
+    const formHeadingEl = document.getElementById("formHeading");
+    const submitBtnEl = document.getElementById("submitBtn");
+    const cancelEditBtnEl = document.getElementById("cancelEditBtn");
 
     function saveGames() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
@@ -427,6 +585,14 @@
       return "";
     }
 
+    function toDateTimeLocalValue(dateStr) {
+      if (!dateStr) return "2026-12-07T17:00";
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return "2026-12-07T17:00";
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
     function formatDate(dateStr) {
       if (!dateStr) return "Tarih girilmedi";
       const d = new Date(dateStr);
@@ -440,6 +606,41 @@
       });
     }
 
+    function resetFormMode() {
+      editingIndex = null;
+      formHeadingEl.textContent = "Yönetici: Maç / özet ekle veya düzenle";
+      submitBtnEl.textContent = "Maçı kaydet";
+      cancelEditBtnEl.style.display = "none";
+      document.getElementById("home").value = "";
+      document.getElementById("away").value = "";
+      document.getElementById("score").value = "";
+      document.getElementById("stream").value = "";
+      document.getElementById("summary").value = "";
+      document.getElementById("status").value = "Yaklaşan";
+    }
+
+    function startEdit(idx) {
+      const game = games[idx];
+      if (!game) return;
+      editingIndex = idx;
+      selectedIndex = idx;
+      formHeadingEl.textContent = "Yönetici: Maçı / özeti düzenle";
+      submitBtnEl.textContent = "Değişiklikleri kaydet";
+      cancelEditBtnEl.style.display = "inline-block";
+
+      document.getElementById("league").value = game.league || "Trendyol 1. Lig";
+      document.getElementById("status").value = game.status || "Yaklaşan";
+      document.getElementById("date").value = toDateTimeLocalValue(game.date);
+      document.getElementById("score").value = game.score || "";
+      document.getElementById("home").value = game.home || "";
+      document.getElementById("away").value = game.away || "";
+      document.getElementById("stream").value = game.stream || "";
+      document.getElementById("summary").value = game.summary || "";
+
+      renderMatches();
+      document.getElementById("admin").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function renderPlayer() {
       const game = games[selectedIndex];
       if (!game) {
@@ -448,9 +649,16 @@
         return;
       }
 
-      selectedTitleEl.textContent = `${game.home} — ${game.away}`;
-      const embedSrc = toEmbedUrl(game.stream || "");
+      const scoreText = game.score ? ` (${game.score})` : "";
+      selectedTitleEl.textContent = `${game.home} — ${game.away}${scoreText}`;
 
+      if (panelView === "summary") {
+        const text = (game.summary || "").trim() || "Bu maç için henüz özet veya anlatım notu girilmedi.";
+        playerBoxEl.innerHTML = `<div class="summary-box">${escapeHtml(text)}</div>`;
+        return;
+      }
+
+      const embedSrc = toEmbedUrl(game.stream || "");
       if (embedSrc) {
         playerBoxEl.innerHTML = `
           <div class="player-wrap">
@@ -468,8 +676,8 @@
       } else {
         playerBoxEl.innerHTML = `
           <div class="player-empty">
-            <div>Bu maç için henüz oynatılabilir YouTube bağlantısı eklenmedi[span_8](start_span)[span_8](end_span).</div>
-            ${game.stream ? `<a class="btn" href="${escapeHtml(game.stream)}" target="_blank" rel="noopener noreferrer">İzinli yayın bağlantısını aç</a>` : ""}
+            <div>Bu maç için henüz oynatılabilir YouTube bağlantısı eklenmedi.</div>
+            ${game.stream ? `<a class="btn" href="${escapeHtml(game.stream)}" target="_blank" rel="noopener noreferrer">Yayın/özet bağlantısını aç</a>` : ""}
           </div>
         `;
       }
@@ -482,6 +690,7 @@
         .filter((g) => {
           if (filter === "all") return true;
           if (filter === "live") return g.status === "Canlı";
+          if (filter === "finished") return g.status === "Bitti";
           if (!g.date) return filter === "upcoming";
           const d = new Date(g.date);
           if (filter === "today") {
@@ -492,13 +701,13 @@
             );
           }
           if (filter === "upcoming") {
-            return g.status !== "Canlı" && d >= now;
+            return g.status === "Yaklaşan" || (g.status !== "Canlı" && g.status !== "Bitti" && d >= now);
           }
           return true;
         });
 
       if (!rows.length) {
-        listEl.innerHTML = `<div class="empty">Bu filtrede maç bulunamadı. Yönetim bölümünden maç ekleyebilir veya filtreyi değiştirebilirsin[span_9](start_span)[span_9](end_span).</div>`;
+        listEl.innerHTML = `<div class="empty">Bu filtrede maç bulunamadı. Yönetim bölümünden maç ekleyebilir veya filtreyi değiştirebilirsiniz.</div>`;
         renderPlayer();
         return;
       }
@@ -513,11 +722,15 @@
                 <span>${escapeHtml(g.league || "Lig")} · ${escapeHtml(formatDate(g.date))}</span>
                 <span class="badge ${isLive ? "live" : ""}">${isLive ? "● Canlı" : escapeHtml(g.status || "Yaklaşan")}</span>
               </div>
-              <div class="teams">${escapeHtml(g.home)} — ${escapeHtml(g.away)}</div>
+              <div class="teams">
+                <span>${escapeHtml(g.home)} — ${escapeHtml(g.away)}</span>
+                <span class="score-pill">${escapeHtml(g.score || "- : -")}</span>
+              </div>
               <div class="mfoot">
-                <span>${g.stream ? "Yayın bağlantısı hazır" : "Henüz yayın bağlantısı yok"}</span>
-                <div style="display:flex;gap:8px;">
+                <span>${g.stream ? "Yayın/özet bağlantısı hazır" : "Özet & not alanı aktif"}</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button class="btn primary" type="button" data-action="select" data-idx="${g.idx}">Maçı aç</button>
+                  <button class="btn" type="button" data-action="edit" data-idx="${g.idx}">Düzenle</button>
                   <button class="btn danger" type="button" data-action="delete" data-idx="${g.idx}">Sil</button>
                 </div>
               </div>
@@ -538,8 +751,15 @@
       if (btn.dataset.action === "select") {
         selectedIndex = idx;
         renderMatches();
+      } else if (btn.dataset.action === "edit") {
+        startEdit(idx);
       } else if (btn.dataset.action === "delete") {
         games.splice(idx, 1);
+        if (editingIndex === idx) {
+          resetFormMode();
+        } else if (editingIndex !== null && editingIndex > idx) {
+          editingIndex -= 1;
+        }
         if (selectedIndex >= games.length) {
           selectedIndex = games.length ? games.length - 1 : -1;
         }
@@ -558,30 +778,52 @@
       renderMatches();
     });
 
-    document.getElementById("addForm").addEventListener("submit", (e) => {
+    document.querySelector(".subtabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-view]");
+      if (!btn) return;
+      panelView = btn.dataset.view;
+      document.querySelectorAll(".subtabs .subtab").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      renderPlayer();
+    });
+
+    formEl.addEventListener("submit", (e) => {
       e.preventDefault();
       const league = document.getElementById("league").value.trim() || "Trendyol 1. Lig";
       const status = document.getElementById("status").value;
       const date = document.getElementById("date").value;
+      const score = document.getElementById("score").value.trim() || "- : -";
       const home = document.getElementById("home").value.trim();
       const away = document.getElementById("away").value.trim();
       const stream = document.getElementById("stream").value.trim();
+      const summary = document.getElementById("summary").value.trim();
 
       if (!home || !away) return;
 
-      games.unshift({ league, status, date, home, away, stream });
-      selectedIndex = 0;
-      saveGames();
-      renderMatches();
+      const record = { league, status, date, score, home, away, stream, summary };
 
-      document.getElementById("home").value = "";
-      document.getElementById("away").value = "";
-      document.getElementById("stream").value = "";
+      if (editingIndex !== null && games[editingIndex]) {
+        games[editingIndex] = record;
+        selectedIndex = editingIndex;
+      } else {
+        games.unshift(record);
+        selectedIndex = 0;
+      }
+
+      saveGames();
+      resetFormMode();
+      renderMatches();
+    });
+
+    cancelEditBtnEl.addEventListener("click", () => {
+      resetFormMode();
     });
 
     document.getElementById("resetSeedBtn").addEventListener("click", () => {
       games = [...seed];
       selectedIndex = 0;
+      resetFormMode();
       saveGames();
       renderMatches();
     });
