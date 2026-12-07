@@ -58,6 +58,11 @@
       margin: 0;
       font-size: 24px;
     }
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .ad {
       border: 1px dashed var(--line);
       border-radius: 10px;
@@ -294,6 +299,12 @@
     .admin, .free-box {
       margin-top: 22px;
     }
+    .admin {
+      display: none;
+    }
+    .admin.open {
+      display: block;
+    }
     .admin form {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -356,7 +367,10 @@
   <main class="wrap">
     <div class="hero">
       <h1>Maç Merkezi · Ücretsiz Yayın ve Özetler</h1>
-      <button class="btn" id="resetSeedBtn" type="button">Varsayılana sıfırla</button>
+      <div class="hero-actions">
+        <button class="btn" id="toggleAdminBtn" type="button">Yönetici paneli</button>
+        <button class="btn" id="resetSeedBtn" type="button">Varsayılana sıfırla</button>
+      </div>
     </div>
 
     <div class="ad">REKLAM ALANI</div>
@@ -489,7 +503,7 @@
   <footer>© 2026 GOL TV · Maç merkezi, ücretsiz kanallar ve özetler</footer>
 
   <script>
-    const STORAGE_KEY = "goltvgames_v5";
+    const STORAGE_KEY = "goltvgames_v6";
 
     const seed = [
       {
@@ -500,7 +514,7 @@
         home: "Alagöz Holding Iğdır FK",
         away: "Ekenler Beton Sivasspor",
         stream: "",
-        summary: "Karşılaşma öncesi kadro ve form notları hazırlanıyor."
+        summary: "17.00 başlama saati öncesinde orta saha kurgusu, kanat geçişleri ve duran top planları öne çıkıyor."
       },
       {
         league: "Trendyol 1. Lig",
@@ -510,7 +524,7 @@
         home: "Mardin 1969 Spor",
         away: "SMS Grup Sarıyer",
         stream: "",
-        summary: "Maç başladığında dakika notları ve özet satırları buraya eklenebilir."
+        summary: "Günün erken seansında tempoyu belirleyecek ilk gol ve savunma yerleşimi kritik olacak."
       },
       {
         league: "Trendyol 1. Lig",
@@ -520,7 +534,7 @@
         home: "Turka Esenler Erokspor",
         away: "Orfa Yapı Pendikspor",
         stream: "",
-        summary: "Akşam seansı maç özeti ve öne çıkan anlar için hazır alan."
+        summary: "Akşam seansının dikkat çeken mücadelesinde hücum hattı verimliliği belirleyici olacak."
       },
       {
         league: "Ziraat Türkiye Kupası",
@@ -530,7 +544,7 @@
         home: "Bitlis Spor 1916",
         away: "Kasımpaşa",
         stream: "https://www.youtube.com/watch?v=dOWJPRUZBWk",
-        summary: "Ziraat Türkiye Kupası 4. Tur karşılaşması özet videosu ve maç sonu notları."
+        summary: "Ziraat Türkiye Kupası karşılaşmasının öne çıkan pozisyonları, gol anları ve maç sonu özet notları."
       }
     ];
 
@@ -547,17 +561,24 @@
 
     let games = loadGames();
     let filter = "all";
-    let panelView = "stream";
+    let panelView = "summary";
     let selectedIndex = 0;
     let editingIndex = null;
 
     const listEl = document.getElementById("matchList");
     const playerBoxEl = document.getElementById("playerBox");
     const selectedTitleEl = document.getElementById("selectedTitle");
+    const adminSectionEl = document.getElementById("admin");
+    const toggleAdminBtnEl = document.getElementById("toggleAdminBtn");
     const formEl = document.getElementById("addForm");
     const formHeadingEl = document.getElementById("formHeading");
     const submitBtnEl = document.getElementById("submitBtn");
     const cancelEditBtnEl = document.getElementById("cancelEditBtn");
+
+    function setAdminOpen(open) {
+      adminSectionEl.classList.toggle("open", open);
+      toggleAdminBtnEl.textContent = open ? "Yönetici panelini gizle" : "Yönetici paneli";
+    }
 
     function saveGames() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
@@ -606,6 +627,12 @@
       });
     }
 
+    function syncSubtabs() {
+      document.querySelectorAll(".subtabs .subtab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === panelView);
+      });
+    }
+
     function resetFormMode() {
       editingIndex = null;
       formHeadingEl.textContent = "Yönetici: Maç / özet ekle veya düzenle";
@@ -622,6 +649,7 @@
     function startEdit(idx) {
       const game = games[idx];
       if (!game) return;
+      setAdminOpen(true);
       editingIndex = idx;
       selectedIndex = idx;
       formHeadingEl.textContent = "Yönetici: Maçı / özeti düzenle";
@@ -638,22 +666,23 @@
       document.getElementById("summary").value = game.summary || "";
 
       renderMatches();
-      document.getElementById("admin").scrollIntoView({ behavior: "smooth", block: "start" });
+      adminSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function renderPlayer() {
       const game = games[selectedIndex];
       if (!game) {
         selectedTitleEl.textContent = "Maç seçilmedi";
-        playerBoxEl.innerHTML = `<div class="player-empty">Listeden bir maç seçin veya yeni maç ekleyin.</div>`;
+        playerBoxEl.innerHTML = `<div class="player-empty">Listeden bir maç seçin.</div>`;
         return;
       }
 
       const scoreText = game.score ? ` (${game.score})` : "";
       selectedTitleEl.textContent = `${game.home} — ${game.away}${scoreText}`;
+      syncSubtabs();
 
       if (panelView === "summary") {
-        const text = (game.summary || "").trim() || "Bu maç için henüz özet veya anlatım notu girilmedi.";
+        const text = (game.summary || "").trim() || "Bu maç için özet ve anlatım notları hazırlanıyor.";
         playerBoxEl.innerHTML = `<div class="summary-box">${escapeHtml(text)}</div>`;
         return;
       }
@@ -676,7 +705,7 @@
       } else {
         playerBoxEl.innerHTML = `
           <div class="player-empty">
-            <div>Bu maç için henüz oynatılabilir YouTube bağlantısı eklenmedi.</div>
+            <div>Bu maç için gömülü video bağlantısı bulunmuyor. Aşağıdaki ücretsiz kanallardan veya özet sekmesinden takip edebilirsiniz.</div>
             ${game.stream ? `<a class="btn" href="${escapeHtml(game.stream)}" target="_blank" rel="noopener noreferrer">Yayın/özet bağlantısını aç</a>` : ""}
           </div>
         `;
@@ -707,7 +736,7 @@
         });
 
       if (!rows.length) {
-        listEl.innerHTML = `<div class="empty">Bu filtrede maç bulunamadı. Yönetim bölümünden maç ekleyebilir veya filtreyi değiştirebilirsiniz.</div>`;
+        listEl.innerHTML = `<div class="empty">Bu filtrede maç bulunamadı.</div>`;
         renderPlayer();
         return;
       }
@@ -727,7 +756,7 @@
                 <span class="score-pill">${escapeHtml(g.score || "- : -")}</span>
               </div>
               <div class="mfoot">
-                <span>${g.stream ? "Yayın/özet bağlantısı hazır" : "Özet & not alanı aktif"}</span>
+                <span>${g.stream ? "Video özet hazır" : "Özet & anlatım aktif"}</span>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button class="btn primary" type="button" data-action="select" data-idx="${g.idx}">Maçı aç</button>
                   <button class="btn" type="button" data-action="edit" data-idx="${g.idx}">Düzenle</button>
@@ -742,6 +771,14 @@
       renderPlayer();
     }
 
+    toggleAdminBtnEl.addEventListener("click", () => {
+      const nextState = !adminSectionEl.classList.contains("open");
+      setAdminOpen(nextState);
+      if (nextState) {
+        adminSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
     listEl.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-action]");
       if (!btn) return;
@@ -750,6 +787,7 @@
 
       if (btn.dataset.action === "select") {
         selectedIndex = idx;
+        panelView = games[idx].stream ? "stream" : "summary";
         renderMatches();
       } else if (btn.dataset.action === "edit") {
         startEdit(idx);
@@ -782,9 +820,6 @@
       const btn = e.target.closest("button[data-view]");
       if (!btn) return;
       panelView = btn.dataset.view;
-      document.querySelectorAll(".subtabs .subtab").forEach((b) => {
-        b.classList.toggle("active", b === btn);
-      });
       renderPlayer();
     });
 
@@ -823,6 +858,7 @@
     document.getElementById("resetSeedBtn").addEventListener("click", () => {
       games = [...seed];
       selectedIndex = 0;
+      panelView = "summary";
       resetFormMode();
       saveGames();
       renderMatches();
