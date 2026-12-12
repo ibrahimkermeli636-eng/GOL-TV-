@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GOL TV | Canlı Maç Merkezi</title>
+<link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22GOL%20TV%20Canl%C4%B1%20Ma%C3%A7%20Merkezi%22%2C%22short_name%22%3A%22GOL%20TV%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23090d12%22%2C%22theme_color%22%3A%22%23090d12%22%7D">
+<style>
+:root{--bg:#090d12;--panel:#121a23;--panel2:#17212c;--line:#263442;--gold:#f5c400;--green:#24c477;--amber:#ff9f2e;--red:#ff5252;--muted:#9aabba}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#f5f7fa;font:16px system-ui,-apple-system,Arial,sans-serif;min-height:100vh}
+header{background:#101923;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.head{max-width:1000px;margin:auto;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-weight:900;font-size:26px;letter-spacing:1px}.logo span{color:var(--gold)}
+.head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.clock-chip{font-size:12px;font-weight:700;color:#dbe6f0;background:#17222e;border:1px solid #2d3f52;border-radius:20px;padding:6px 10px;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;color:var(--green);border:1px solid #246849;border-radius:20px;padding:6px 10px;white-space:nowrap}
+main{max-width:1000px;margin:auto;padding:20px 16px 45px}
+h1{font-size:clamp(24px,5vw,35px);margin:6px 0}.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin:15px 0}
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}
+.sec-meta-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+h2{font-size:19px;margin:0}
+h3{font-size:15px;margin:0 0 8px;color:var(--gold)}
+.date-chip{font-size:12px;color:#dbe6f0;background:#1b2633;border:1px solid #324457;padding:5px 10px;border-radius:999px}
+.summary-chip{font-size:12px;color:#b9d4ec;background:#13202e;border:1px solid #294159;padding:5px 10px;border-radius:999px;font-weight:600}
+.player{aspect-ratio:16/9;background:#050709;border:1px solid #34404d;border-radius:12px;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);overflow:hidden;position:relative}
+.player strong{display:block;color:#fff;font-size:19px;margin-bottom:7px}
+.status-bar{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+a,button,select{font:inherit;border-radius:10px;padding:10px 13px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .08s ease,background .15s ease}
+a:active,button:active{transform:scale(0.98)}
+a{background:#202d3a;color:#fff;border:1px solid #35495b}
+button{background:var(--gold);color:#111;border:0;font-weight:750;cursor:pointer}
+button.secondary{background:#202d3a;color:#fff;border:1px solid #35495b;font-weight:600}
+button.danger{background:#2b1518;color:#ff8b8b;border:1px solid #692830;font-weight:600}
+button.active{outline:2px solid var(--green);background:var(--green);color:#07130d}
+button.fav-btn.active{background:#2d2508;color:var(--gold);outline:1px solid var(--gold)}
+button.rem-btn.active{background:#122c38;color:#5cd6ff;outline:1px solid #2b7a9b}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #405064;background:#080e14;color:#fff;font:inherit;margin:5px 0 10px}
+textarea{min-height:92px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.custom-url-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.custom-url-row input{flex:1 1 230px;margin:0}
+.admin-panel{display:none;background:#0d141c;border:1px solid #2f4256;border-radius:14px;padding:15px;margin-top:12px}
+.admin-panel.open{display:block}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:12px}
+.match-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.match-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.badges{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.league-badge{color:var(--gold);background:#252212;border:1px solid #594b13;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.status-live{color:var(--green);background:#0f281d;border:1px solid #246849;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.status-upcoming{color:var(--amber);background:#2b1d0c;border:1px solid #694418;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.status-finished{color:#b7c4d0;background:#1c2530;border:1px solid #38495c;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.score-pill{color:#fff;background:#243242;border:1px solid #3b5068;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800}
+.teams{font-size:17px;font-weight:800;line-height:1.35;color:#fff}
+.countdown-text{font-size:12px;color:#8ec5ff;font-weight:600}
+.quick-edit-box{background:#111922;border:1px solid #2b3c4f;border-radius:10px;padding:10px;margin-top:4px;display:none;flex-direction:column;gap:8px}
+.quick-edit-box.open{display:flex}
+.quick-edit-row{display:flex;gap:8px;flex-wrap:wrap}
+.quick-edit-row input,.quick-edit-row select{flex:1 1 110px;margin:0;padding:8px 10px;font-size:13px}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#1b2025;color:#d7dce2;border-radius:5px;font-size:13px;line-height:1.5}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#162230;color:#fff;border:1px solid var(--gold);padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;max-width:92vw;text-align:center}
+footer{color:#7f8d9a;font-size:12px;line-height:1.5;padding:12px 2px}
+body.cinema-mode .hide-in-cinema{display:none}
+@media(max-width:500px){.head{padding:12px 14px}.logo{font-size:23px}main{padding:16px 13px 35px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="head">
+    <div class="logo">GOL <span>TV</span></div>
+    <div class="head-right">
+      <div class="clock-chip" id="live-clock">--:--:--</div>
+      <div class="tag">CANLI MAÇ MERKEZİ</div>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="hide-in-cinema">
+  <h1>Maçını burada izle</h1>
+  <p class="sub">GOL TV — Resmî ve izinli yayın bağlantıları, canlı program ve hatırlatıcı merkezi.</p>
+</div>
+
+<section class="card" id="player-card">
+  <div class="sec-head">
+    <h2>📺 Canlı yayın oynatıcı</h2>
+    <span class="date-chip" id="active-channel-badge">Kanal seçilmedi</span>
+  </div>
+  <div class="player" id="player">
+    <div><strong>Yayın henüz seçilmedi</strong>Aşağıdan bir yayın seçebilir veya izinli bir HTTPS bağlantısı yapıştırabilirsin.</div>
+  </div>
+  <div class="status-bar">
+    <span id="stream-status">Durum: Beklemede</span>
+  </div>
+
+  <div class="actions" id="channel-buttons"></div>
+
+  <div class="custom-url-row hide-in-cinema">
+    <input id="custom-stream-url" type="url" placeholder="İzinli yayın/embed HTTPS bağlantısı yapıştır...">
+    <button type="button" id="open-custom-url-btn">Bağlantıyı aç</button>
+    <button type="button" class="secondary" id="toggle-admin-btn">⚙️ Maç / Kanal Ekle</button>
+  </div>
+
+  <div class="admin-panel hide-in-cinema" id="admin-panel">
+    <h3>➕ Yeni Maç Ekle</h3>
+    <div class="admin-grid">
+      <div>
+        <label for="new-match-teams" class="small">Takımlar / Başlık</label>
+        <input id="new-match-teams" type="text" placeholder="Örn: Fenerbahçe — Trabzonspor">
+      </div>
+      <div>
+        <label for="new-match-time" class="small">Saat (SS:DD)</label>
+        <input id="new-match-time" type="text" placeholder="Örn: 20:00">
+      </div>
+      <div>
+        <label for="new-match-cat" class="small">Kategori</label>
+        <select id="new-match-cat">
+          <option value="SUPERLIG">Süper Lig</option>
+          <option value="AVRUPA">Avrupa</option>
+          <option value="RESMI">Resmî</option>
+        </select>
+      </div>
+      <div>
+        <label for="new-match-status" class="small">Durum</label>
+        <select id="new-match-status">
+          <option value="UPCOMING">Yakında</option>
+          <option value="LIVE">Canlı</option>
+          <option value="FINISHED">Tamamlandı</option>
+        </select>
+      </div>
+      <div>
+        <label for="new-match-score" class="small">Skor / Etiket (İsteğe bağlı)</label>
+        <input id="new-match-score" type="text" placeholder="Örn: 2 - 1">
+      </div>
+      <div>
+        <label for="new-match-official" class="small">Resmî / Harici Bağlantı (https://)</label>
+        <input id="new-match-official" type="url" placeholder="https://www.beinsports.com.tr/">
+      </div>
+      <div>
+        <label for="new-match-embed" class="small">Oynatıcı Embed Bağlantısı (İsteğe bağlı)</label>
+        <input id="new-match-embed" type="url" placeholder="https://...">
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="add-match-btn">Maçı Programa Ekle</button>
+    </div>
+
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+
+    <h3>📡 Yeni Hazır Yayın Kanalı Ekle</h3>
+    <div class="admin-grid">
+      <div>
+        <label for="new-ch-title" class="small">Kanal Adı</label>
+        <input id="new-ch-title" type="text" placeholder="Örn: Yayın 3">
+      </div>
+      <div>
+        <label for="new-ch-url" class="small">Kanal HTTPS Bağlantısı</label>
+        <input id="new-ch-url" type="url" placeholder="https://...">
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="add-channel-btn">Kanal Butonu Ekle</button>
+      <button type="button" class="danger" id="reset-custom-data-btn">Özel Eklenenleri Temizle</button>
+    </div>
+
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+
+    <h3>💾 Yedekleme / JSON Dışa ve İçe Aktar</h3>
+    <label for="json-backup-box" class="small">Özel maç, kanal ve durum/skor verileri (JSON)</label>
+    <textarea id="json-backup-box" placeholder='Buraya dışa aktarılan JSON verisini yapıştırabilir veya "JSON Kopyala" ile mevcut verini alabilirsin...'></textarea>
+    <div class="actions">
+      <button type="button" class="secondary" id="export-json-btn">📤 JSON Kopyala</button>
+      <button type="button" class="secondary" id="import-json-btn">📥 JSON Yükle</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a id="external-open-btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none">Yeni sekmede aç</a>
+    <button type="button" class="secondary" id="cinema-btn">Sinema modu</button>
+    <button type="button" class="secondary" id="fullscreen-btn">Tam ekran</button>
+    <button type="button" class="secondary" id="clear-stream">Yayını kapat</button>
+  </div>
+  <p class="small">Oynatıcıya yalnızca yayın sahibinin gömme/iframe izni verdiği bağlantılar eklenebilir. Kutu içinde açılmayan harici bağlantılar için "Yeni sekmede aç" düğmesini kullanabilirsin.</p>
+</section>
+
+<section class="card hide-in-cinema">
+  <div class="sec-head">
+    <h2>⚽ Günün maç programı</h2>
+    <div class="sec-meta-group">
+      <span class="summary-chip" id="match-summary-chip">0 Maç • 0 Canlı</span>
+      <span class="date-chip" id="today-date">Bugün</span>
+    </div>
+  </div>
+  <label for="match-search">Takım, lig veya saat ara</label>
+  <input id="match-search" type="search" placeholder="Örn: Galatasaray, Real Madrid, TRT Spor, 20:00...">
+  <div class="actions" id="filter-buttons">
+    <button type="button" class="secondary active" data-filter="ALL">Tümü</button>
+    <button type="button" class="secondary" data-filter="LIVE_ONLY">🔴 Canlı</button>
+    <button type="button" class="secondary" data-filter="FAV">★ Favoriler</button>
+    <button type="button" class="secondary" data-filter="SUPERLIG">Süper Lig</button>
+    <button type="button" class="secondary" data-filter="AVRUPA">Avrupa</button>
+    <button type="button" class="secondary" data-filter="RESMI">Resmî</button>
+  </div>
+  <div class="grid" id="match-list"></div>
+</section>
+
+<section class="card hide-in-cinema">
+  <h2>Bağlantılar, iletişim ve resmî yayıncılar</h2>
+  <p class="small">Maçın yayın hakkına sahip platformu kontrol ederek yasal izleme sayfasına geçebilir, Telegram üzerinden ulaşabilir veya sayfayı paylaşabilirsin.</p>
+  <div class="actions">
+    <a href="https://t.me/I_KERMELI" target="_blank" rel="noopener noreferrer">Telegram: @I_KERMELI</a>
+    <button type="button" class="secondary" id="share-site-btn">Siteyi paylaş</button>
+    <a href="https://www.beinsports.com.tr/" target="_blank" rel="noopener noreferrer">beIN SPORTS</a>
+    <a href="https://www.trtspor.com.tr/" target="_blank" rel="noopener noreferrer">TRT Spor</a>
+    <a href="https://www.youtube.com/@TRTSPOR" target="_blank" rel="noopener noreferrer">TRT Spor YouTube</a>
+    <a href="https://www.youtube.com/@beINSPORTSTurkiye" target="_blank" rel="noopener noreferrer">beIN SPORTS YouTube</a>
+    <a href="https://m.golbet296.com/tr/" target="_blank" rel="noopener noreferrer">Golbet (Harici)</a>
+    <a href="https://taraftarium24fb21.com/" target="_blank" rel="noopener noreferrer">Taraftarium24 (Harici)</a>
+  </div>
+  <div class="actions">
+    <a href="#top">Başa dön</a>
+  </div>
+</section>
+
+<div class="notice hide-in-cinema">GOL TV bağımsız bir web sitesidir; resmî yayıncı değildir. İzinsiz maç yayını sağlamaz veya başka sitelerin yayınlarını izinsiz aktarmaya yardımcı olmaz. Canlı görüntü göstermek için yayın hakları ve yayıncının gömme izni gerekir.</div>
+<footer class="hide-in-cinema">GOL TV • Telegram: @I_KERMELI • Yayın hakları ve gömme izni ilgili yayıncıya aittir.</footer>
+</main>
+
+<div class="toast" id="toast-box"></div>
+
+<script>
+(function () {
+  const VARSAYILAN_YAYINLAR = [
+    { baslik: "Yayın 1", url: "https://m.golbet296.com/tr/" },
+    { baslik: "Yayın 2", url: "https://taraftarium24fb21.com/" }
+  ];
+
+  // macDurumu degerleri: "LIVE" (Canlı), "UPCOMING" (Yakında), "FINISHED" (Tamamlandı)
+  const VARSAYILAN_MACLAR = [
+    {
+      id: "superlig-1",
+      saat: "20:00",
+      macDurumu: "UPCOMING",
+      durumMetin: "Yakında • 20:00",
+      skor: "",
+      ligEtiket: "Süper Lig",
+      kategori: "SUPERLIG",
+      takimlar: "Galatasaray — Beşiktaş",
+      embedUrl: "",
+      resmiUrl: "https://www.beinsports.com.tr/"
+    },
+    {
+      id: "avrupa-1",
+      saat: "23:00",
+      macDurumu: "UPCOMING",
+      durumMetin: "Yakında • 23:00",
+      skor: "",
+      ligEtiket: "Avrupa",
+      kategori: "AVRUPA",
+      takimlar: "Real Madrid — Bayern Münih",
+      embedUrl: "",
+      resmiUrl: "https://www.trtspor.com.tr/"
+    },
+    {
+      id: "resmi-1",
+      saat: "Canlı Kanal",
+      macDurumu: "LIVE",
+      durumMetin: "Canlı Yayın",
+      skor: "7/24",
+      ligEtiket: "Resmî",
+      kategori: "RESMI",
+      takimlar: "TRT Spor Canlı Yayın Sayfası",
+      embedUrl: "",
+      resmiUrl: "https://www.trtspor.com.tr/"
+    }
+  ];
+
+  const FAV_STORAGE_KEY = "goltv_favori_maclar";
+  const REM_STORAGE_KEY = "goltv_hatirlaticilar";
+  const TRIGGERED_KEY = "goltv_tetiklenen_hatirlaticilar";
+  const CUSTOM_MATCHES_KEY = "goltv_ozel_maclar";
+  const CUSTOM_CHANNELS_KEY = "goltv_ozel_kanallar";
+  const MATCH_OVERRIDES_KEY = "goltv_mac_guncellemeleri";
+
+  const searchField = document.getElementById("match-search");
+  const box = document.getElementById("player");
+  const statusEl = document.getElementById("stream-status");
+  const activeChannelBadge = document.getElementById("active-channel-badge");
+  const channelButtons = document.getElementById("channel-buttons");
+  const matchListEl = document.getElementById("match-list");
+  const summaryChip = document.getElementById("match-summary-chip");
+  const cinemaBtn = document.getElementById("cinema-btn");
+  const extBtn = document.getElementById("external-open-btn");
+  const dateEl = document.getElementById("today-date");
+  const clockEl = document.getElementById("live-clock");
+  const customUrlInput = document.getElementById("custom-stream-url");
+  const customUrlBtn = document.getElementById("open-custom-url-btn");
+  const toggleAdminBtn = document.getElementById("toggle-admin-btn");
+  const adminPanel = document.getElementById("admin-panel");
+  const jsonBackupBox = document.getElementById("json-backup-box");
+  const toastBox = document.getElementById("toast-box");
+
+  let aktifKategori = "ALL";
+  let acikDuzenlemeId = "";
+  let toastTimer = null;
+
+  function listeOku(key) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function listeYaz(key, arr) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function objeOku(key) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      const obj = raw ? JSON.parse(raw) : {};
+      return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function objeYaz(key, obj) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(obj));
+    } catch (e) {}
+  }
+
+  function tumMaclariGetir() {
+    const overrides = objeOku(MATCH_OVERRIDES_KEY);
+    return VARSAYILAN_MACLAR.concat(listeOku(CUSTOM_MATCHES_KEY)).map(function (mac) {
+      const ov = overrides[mac.id];
+      if (!ov) return mac;
+      return Object.assign({}, mac, ov);
+    });
+  }
+
+  function tumKanallariGetir() {
+    return VARSAYILAN_YAYINLAR.concat(listeOku(CUSTOM_CHANNELS_KEY));
+  }
+
+  function ozetSayaclariniGuncelle() {
+    if (!summaryChip) return;
+    const tumu = tumMaclariGetir();
+    const canliSayisi = tumu.filter(function (m) {
+      return m.macDurumu === "LIVE";
+    }).length;
+    const favSayisi = listeOku(FAV_STORAGE_KEY).length;
+    summaryChip.textContent = tumu.length + " Maç • " + canliSayisi + " Canlı • " + favSayisi + " Favori";
+  }
+
+  function bildirimGoster(mesaj) {
+    if (!toastBox) return;
+    toastBox.textContent = mesaj;
+    toastBox.style.display = "block";
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastBox.style.display = "none";
+    }, 4000);
+  }
+
+  function uyariSesiCal() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+    } catch (e) {}
+  }
+
+  function durumYaz(metin) {
+    if (statusEl) statusEl.textContent = "Durum: " + metin;
+  }
+
+  function bosOyuncuMesajiYaz(baslik, aciklama) {
+    if (!box) return;
+    const wrap = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = baslik;
+    wrap.appendChild(strong);
+    wrap.appendChild(document.createTextNode(aciklama));
+    box.replaceChildren(wrap);
+  }
+
+  function bugunkuTarihiYaz() {
+    if (!dateEl) return;
+    try {
+      const now = new Date();
+      dateEl.textContent = now.toLocaleDateString("tr-TR", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+      });
+    } catch (e) {
+      dateEl.textContent = "Güncel Program";
+    }
+  }
+
+  function saatiGuncelle() {
+    const now = new Date();
+    if (clockEl) {
+      clockEl.textContent = now.toLocaleTimeString("tr-TR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+    geriSayimlariGuncelle(now);
+    hatirlaticilariKontrolEt(now);
+  }
+
+  function kalanSureMetniHesapla(saatStr, macDurumu, now) {
+    if (macDurumu === "LIVE") return "Şu an canlı yayında";
+    if (macDurumu === "FINISHED") return "Karşılaşma sona erdi";
+    if (!/^\d{1,2}:\d{2}$/.test(saatStr || "")) return "Program saatine göre";
+
+    const parts = saatStr.split(":");
+    const hedef = new Date(now);
+    hedef.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10), 0, 0);
+
+    const farkMs = hedef.getTime() - now.getTime();
+    if (farkMs <= 0) return "Başlama saati geldi";
+
+    const toplamDakika = Math.floor(farkMs / 60000);
+    const saat = Math.floor(toplamDakika / 60);
+    const dakika = toplamDakika % 60;
+
+    if (saat > 0) return "Başlamasına " + saat + " sa " + dakika + " dk";
+    return "Başlamasına " + dakika + " dk";
+  }
+
+  function geriSayimlariGuncelle(now) {
+    const els = document.querySelectorAll("[data-countdown-saat]");
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      el.textContent = kalanSureMetniHesapla(
+        el.dataset.countdownSaat,
+        el.dataset.countdownDurum,
+        now
+      );
+    }
+  }
+
+  function aktifButonuGuncelle(aktifUrl) {
+    const btns = document.querySelectorAll("[data-stream-btn]");
+    for (let i = 0; i < btns.length; i++) {
+      const btn = btns[i];
+      btn.classList.toggle("active", Boolean(aktifUrl) && btn.dataset.url === aktifUrl);
+    }
+  }
+
+  function dogrulaHttpsUrl(rawUrl) {
+    const raw = (rawUrl || "").trim();
+    if (!raw) return null;
+    try {
+      const u = new URL(raw);
+      return u.protocol === "https:" ? u.href : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function yayiniAc(rawUrl, baslik) {
+    const titleText = baslik || "İzinli Canlı Yayın";
+    const validUrl = dogrulaHttpsUrl(rawUrl);
+    if (!validUrl) {
+      durumYaz("Lütfen https:// ile başlayan geçerli bir yayın bağlantısı girin.");
+      bildirimGoster("Geçerli bir HTTPS bağlantısı girin.");
+      return;
+    }
+
+    if (extBtn) {
+      extBtn.href = validUrl;
+      extBtn.style.display = "inline-flex";
+    }
+    if (activeChannelBadge) {
+      activeChannelBadge.textContent = titleText;
+    }
+
+    durumYaz(titleText + " yükleniyor...");
+    bosOyuncuMesajiYaz(
+      titleText + " yükleniyor",
+      'Bağlantı hazırlanıyor; kutu içinde açılmazsa "Yeni sekmede aç" düğmesini kullanabilirsin.'
+    );
+
+    const frame = document.createElement("iframe");
+    frame.src = validUrl;
+    frame.title = titleText;
+    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.style.width = "100%";
+    frame.style.height = "100%";
+    frame.style.minHeight = "220px";
+    frame.style.border = "0";
+    frame.style.borderRadius = "12px";
+
+    frame.addEventListener("load", function () {
+      durumYaz(titleText + " açıldı (kutu boş görünürse yeni sekmede aç)");
+    });
+
+    if (box) box.replaceChildren(frame);
+    aktifButonuGuncelle(validUrl);
+  }
+
+  function yayiniKapat() {
+    if (extBtn) {
+      extBtn.href = "#";
+      extBtn.style.display = "none";
+    }
+    if (activeChannelBadge) {
+      activeChannelBadge.textContent = "Kanal seçilmedi";
+    }
+    bosOyuncuMesajiYaz(
+      "Yayın henüz seçilmedi",
+      "Aşağıdan bir yayın seçebilir veya izinli bir HTTPS bağlantısı yapıştırabilirsin."
+    );
+    aktifButonuGuncelle("");
+    durumYaz("Yayın kapatıldı");
+  }
+
+  function tamEkranYap() {
+    const target = (box && box.querySelector("iframe")) || box;
+    if (target && target.requestFullscreen) {
+      target.requestFullscreen().catch(function () {});
+    }
+  }
+
+  function sinemaModuDegistir() {
+    const active = document.body.classList.toggle("cinema-mode");
+    if (cinemaBtn) {
+      cinemaBtn.classList.toggle("active", active);
+      cinemaBtn.textContent = active ? "Normal görünüm" : "Sinema modu";
+    }
+  }
+
+  function favoriDegistir(id) {
+    const favs = listeOku(FAV_STORAGE_KEY);
+    const idx = favs.indexOf(id);
+    if (idx >= 0) {
+      favs.splice(idx, 1);
+      bildirimGoster("Favorilerden çıkarıldı");
+    } else {
+      favs.push(id);
+      bildirimGoster("Favorilere eklendi ★");
+    }
+    listeYaz(FAV_STORAGE_KEY, favs);
+    maclariCiz();
+  }
+
+  function hatirlaticiDegistir(mac) {
+    const rems = listeOku(REM_STORAGE_KEY);
+    const idx = rems.indexOf(mac.id);
+    if (idx >= 0) {
+      rems.splice(idx, 1);
+      bildirimGoster(mac.takimlar + " hatırlatıcısı kapatıldı");
+    } else {
+      rems.push(mac.id);
+      bildirimGoster("🔔 " + mac.takimlar + " (" + mac.saat + ") için hatırlatıcı kuruldu");
+    }
+    listeYaz(REM_STORAGE_KEY, rems);
+    maclariCiz();
+  }
+
+  function macGuncelle(macId, yeniDurum, yeniSkor) {
+    const mac = tumMaclariGetir().find(function (item) {
+      return item.id === macId;
+    });
+    if (!mac) return;
+
+    const durumMetinMap = {
+      LIVE: "Canlı Yayın",
+      FINISHED: "Tamamlandı",
+      UPCOMING: "Yakında • " + mac.saat
+    };
+
+    const overrides = objeOku(MATCH_OVERRIDES_KEY);
+    overrides[macId] = {
+      macDurumu: yeniDurum,
+      durumMetin: durumMetinMap[yeniDurum] || ("Yakında • " + mac.saat),
+      skor: (yeniSkor || "").trim()
+    };
+    objeYaz(MATCH_OVERRIDES_KEY, overrides);
+    acikDuzenlemeId = "";
+    maclariCiz();
+    bildirimGoster("Güncellendi: " + mac.takimlar);
+  }
+
+  function ozelMacSil(macId) {
+    const isCustom = VARSAYILAN_MACLAR.every(function (m) {
+      return m.id !== macId;
+    });
+    if (!isCustom) {
+      bildirimGoster("Varsayılan maçlar silinemez; durum/skor güncelleyebilirsin.");
+      return;
+    }
+
+    const kalanlar = listeOku(CUSTOM_MATCHES_KEY).filter(function (m) {
+      return m.id !== macId;
+    });
+    listeYaz(CUSTOM_MATCHES_KEY, kalanlar);
+
+    const overrides = objeOku(MATCH_OVERRIDES_KEY);
+    if (overrides[macId]) {
+      delete overrides[macId];
+      objeYaz(MATCH_OVERRIDES_KEY, overrides);
+    }
+
+    if (acikDuzenlemeId === macId) acikDuzenlemeId = "";
+    maclariCiz();
+    bildirimGoster("Özel maç silindi");
+  }
+
+  function hatirlaticilariKontrolEt(now) {
+    const rems = listeOku(REM_STORAGE_KEY);
+    if (!rems.length) return;
+    const triggered = listeOku(TRIGGERED_KEY);
+    const mevcutSaat =
+      String(now.getHours()).padStart(2, "0") +
+      ":" +
+      String(now.getMinutes()).padStart(2, "0");
+
+    tumMaclariGetir().forEach(function (mac) {
+      if (rems.indexOf(mac.id) >= 0 && mac.saat === mevcutSaat && triggered.indexOf(mac.id) < 0) {
+        triggered.push(mac.id);
+        listeYaz(TRIGGERED_KEY, triggered);
+        uyariSesiCal();
+        bildirimGoster("⏰ Maç başlıyor: " + mac.takimlar + " (" + mac.saat + ")");
+      }
+    });
+  }
+
+  function durumRozetiOlustur(mac) {
+    const span = document.createElement("span");
+    const d = mac.macDurumu || "UPCOMING";
+    if (d === "LIVE") {
+      span.className = "status-live";
+      span.textContent = mac.durumMetin || "Canlı";
+    } else if (d === "FINISHED") {
+      span.className = "status-finished";
+      span.textContent = mac.durumMetin || "Tamamlandı";
+    } else {
+      span.className = "status-upcoming";
+      span.textContent = mac.durumMetin || ("Yakında • " + mac.saat);
+    }
+    return span;
+  }
+
+  function kanalButonlariniCiz() {
+    if (!channelButtons) return;
+    channelButtons.replaceChildren();
+    tumKanallariGetir().forEach(function (kanal) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = kanal.baslik;
+      btn.dataset.streamBtn = "1";
+      btn.dataset.url = kanal.url;
+      btn.addEventListener("click", function () {
+        yayiniAc(kanal.url, kanal.baslik);
+      });
+      channelButtons.appendChild(btn);
+    });
+  }
+
+  function maclariCiz() {
+    ozetSayaclariniGuncelle();
+    if (!matchListEl) return;
+    matchListEl.replaceChildren();
+
+    const arama = ((searchField && searchField.value) || "").trim().toLowerCase();
+    const favs = listeOku(FAV_STORAGE_KEY);
+    const rems = listeOku(REM_STORAGE_KEY);
+    const now = new Date();
+
+    const list = tumMaclariGetir().filter(function (m) {
+      const isFav = favs.indexOf(m.id) >= 0;
+      const kategoriUygun =
+        aktifKategori === "ALL" ||
+        (aktifKategori === "LIVE_ONLY" && m.macDurumu === "LIVE") ||
+        (aktifKategori === "FAV" && isFav) ||
+        m.kategori === aktifKategori;
+
+      const aramaUygun =
+        !arama ||
+        m.takimlar.toLowerCase().indexOf(arama) >= 0 ||
+        m.ligEtiket.toLowerCase().indexOf(arama) >= 0 ||
+        m.saat.toLowerCase().indexOf(arama) >= 0 ||
+        (m.durumMetin || "").toLowerCase().indexOf(arama) >= 0;
+
+      return kategoriUygun && aramaUygun;
+    });
+
+    if (!list.length) {
+      const empty = document.createElement("p");
+      empty.className = "small";
+      empty.textContent =
+        aktifKategori === "FAV"
+          ? "Henüz favori maç seçilmedi. Kartlardaki ★ butonuyla maç ekleyebilirsin."
+          : aktifKategori === "LIVE_ONLY"
+          ? "Şu anda canlı olarak işaretlenmiş maç bulunmuyor."
+          : "Arama veya filtre kriterine uygun maç bulunamadı.";
+      matchListEl.appendChild(empty);
+      return;
+    }
+
+    list.forEach(function (mac) {
+      const isFav = favs.indexOf(mac.id) >= 0;
+      const hasRem = rems.indexOf(mac.id) >= 0;
+      const isCustom = VARSAYILAN_MACLAR.every(function (v) {
+        return v.id !== mac.id;
+      });
+      const isEditing = acikDuzenlemeId === mac.id;
+
+      const card = document.createElement("div");
+      card.className = "match-card";
+
+      const meta = document.createElement("div");
+      meta.className = "match-meta";
+      const leagueSpan = document.createElement("span");
+      leagueSpan.className = "league-badge";
+      leagueSpan.textContent = mac.ligEtiket;
+      const timeSpan = document.createElement("span");
+      timeSpan.textContent = mac.saat;
+      meta.appendChild(leagueSpan);
+      meta.appendChild(timeSpan);
+
+      const badges = document.createElement("div");
+      badges.className = "badges";
+      badges.appendChild(durumRozetiOlustur(mac));
+
+      if (mac.skor) {
+        const scoreSpan = document.createElement("span");
+        scoreSpan.className = "score-pill";
+        scoreSpan.textContent = mac.skor;
+        badges.appendChild(scoreSpan);
+      }
+
+      const favBtn = document.createElement("button");
+      favBtn.type = "button";
+      favBtn.className = "secondary fav-btn" + (isFav ? " active" : "");
+      favBtn.textContent = isFav ? "★ Favoride" : "☆ Favori";
+      favBtn.addEventListener("click", function () {
+        favoriDegistir(mac.id);
+      });
+      badges.appendChild(favBtn);
+
+      if (mac.macDurumu === "UPCOMING") {
+        const remBtn = document.createElement("button");
+        remBtn.type = "button";
+        remBtn.className = "secondary rem-btn" + (hasRem ? " active" : "");
+        remBtn.textContent = hasRem ? "🔔 Kuruldu" : "🔕 Hatırlat";
+        remBtn.addEventListener("click", function () {
+          hatirlaticiDegistir(mac);
+        });
+        badges.appendChild(remBtn);
+      }
+
+      const teams = document.createElement("div");
+      teams.className = "teams";
+      teams.textContent = mac.takimlar;
+
+      const countdown = document.createElement("div");
+      countdown.className = "countdown-text";
+      countdown.dataset.countdownSaat = mac.saat;
+      countdown.dataset.countdownDurum = mac.macDurumu || "UPCOMING";
+      countdown.textContent = kalanSureMetniHesapla(mac.saat, mac.macDurumu, now);
+
+      const editBox = document.createElement("div");
+      editBox.className = "quick-edit-box" + (isEditing ? " open" : "");
+
+      const editRow = document.createElement("div");
+      editRow.className = "quick-edit-row";
+
+      const statusSel = document.createElement("select");
+      [
+        { val: "UPCOMING", txt: "Yakında" },
+        { val: "LIVE", txt: "Canlı" },
+        { val: "FINISHED", txt: "Tamamlandı" }
+      ].forEach(function (opt) {
+        const o = document.createElement("option");
+        o.value = opt.val;
+        o.textContent = opt.txt;
+        if ((mac.macDurumu || "UPCOMING") === opt.val) o.selected = true;
+        statusSel.appendChild(o);
+      });
+
+      const scoreInp = document.createElement("input");
+      scoreInp.type = "text";
+      scoreInp.placeholder = "Skor (örn: 2 - 1)";
+      scoreInp.value = mac.skor || "";
+
+      editRow.appendChild(statusSel);
+      editRow.appendChild(scoreInp);
+
+      const saveEditBtn = document.createElement("button");
+      saveEditBtn.type = "button";
+      saveEditBtn.textContent = "Kaydet";
+      saveEditBtn.addEventListener("click", function () {
+        macGuncelle(mac.id, statusSel.value, scoreInp.value);
+      });
+
+      editBox.appendChild(editRow);
+      editBox.appendChild(saveEditBtn);
+
+      const btns = document.createElement("div");
+      btns.className = "actions";
+      btns.style.marginTop = "4px";
+
+      if (mac.embedUrl) {
+        const watchBtn = document.createElement("button");
+        watchBtn.type = "button";
+        watchBtn.textContent = "Yayını aç";
+        watchBtn.addEventListener("click", function () {
+          yayiniAc(mac.embedUrl, mac.takimlar);
+        });
+        btns.appendChild(watchBtn);
+      }
+
+      if (mac.resmiUrl) {
+        const link = document.createElement("a");
+        link.href = mac.resmiUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Resmî sayfa";
+        btns.appendChild(link);
+      }
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "secondary";
+      editBtn.textContent = isEditing ? "Kapat" : "⚡ Durum / Skor";
+      editBtn.addEventListener("click", function () {
+        acikDuzenlemeId = acikDuzenlemeId === mac.id ? "" : mac.id;
+        maclariCiz();
+      });
+      btns.appendChild(editBtn);
+
+      if (isCustom) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "🗑 Sil";
+        delBtn.addEventListener("click", function () {
+          ozelMacSil(mac.id);
+        });
+        btns.appendChild(delBtn);
+      }
+
+      card.appendChild(meta);
+      card.appendChild(badges);
+      card.appendChild(teams);
+      card.appendChild(countdown);
+      card.appendChild(editBox);
+      card.appendChild(btns);
+      matchListEl.appendChild(card);
+    });
+  }
+
+  function yeniMacEkle() {
+    const teamsInput = document.getElementById("new-match-teams");
+    const timeInput = document.getElementById("new-match-time");
+    const catSelect = document.getElementById("new-match-cat");
+    const statusSelect = document.getElementById("new-match-status");
+    const scoreInput = document.getElementById("new-match-score");
+    const officialInput = document.getElementById("new-match-official");
+    const embedInput = document.getElementById("new-match-embed");
+
+    const takimlar = (teamsInput && teamsInput.value || "").trim();
+    const saat = (timeInput && timeInput.value || "").trim() || "20:00";
+    const kategori = (catSelect && catSelect.value) || "SUPERLIG";
+    const macDurumu = (statusSelect && statusSelect.value) || "UPCOMING";
+    const skor = (scoreInput && scoreInput.value || "").trim();
+    const resmiUrl = dogrulaHttpsUrl(officialInput && officialInput.value) || "";
+    const embedUrl = dogrulaHttpsUrl(embedInput && embedInput.value) || "";
+
+    if (!takimlar) {
+      bildirimGoster("Lütfen maç / başlık bilgisini girin.");
+      return;
+    }
+
+    const ligEtiketMap = {
+      SUPERLIG: "Süper Lig",
+      AVRUPA: "Avrupa",
+      RESMI: "Resmî"
+    };
+    const durumMetinMap = {
+      LIVE: "Canlı Yayın",
+      FINISHED: "Tamamlandı",
+      UPCOMING: "Yakında • " + saat
+    };
+
+    const yeniMac = {
+      id: "custom-match-" + Date.now(),
+      saat: saat,
+      macDurumu: macDurumu,
+      durumMetin: durumMetinMap[macDurumu] || ("Yakında • " + saat),
+      skor: skor,
+      ligEtiket: ligEtiketMap[kategori] || "Program",
+      kategori: kategori,
+      takimlar: takimlar,
+      embedUrl: embedUrl,
+      resmiUrl: resmiUrl
+    };
+
+    const customMatches = listeOku(CUSTOM_MATCHES_KEY);
+    customMatches.push(yeniMac);
+    listeYaz(CUSTOM_MATCHES_KEY, customMatches);
+
+    if (teamsInput) teamsInput.value = "";
+    if (timeInput) timeInput.value = "";
+    if (scoreInput) scoreInput.value = "";
+    if (officialInput) officialInput.value = "";
+    if (embedInput) embedInput.value = "";
+
+    maclariCiz();
+    bildirimGoster("Yeni maç eklendi: " + takimlar);
+  }
+
+  function yeniKanalEkle() {
+    const titleInput = document.getElementById("new-ch-title");
+    const urlInput = document.getElementById("new-ch-url");
+    const baslik = (titleInput && titleInput.value || "").trim();
+    const url = dogrulaHttpsUrl(urlInput && urlInput.value);
+
+    if (!baslik || !url) {
+      bildirimGoster("Kanal adı ve geçerli bir https:// bağlantısı girin.");
+      return;
+    }
+
+    const customChannels = listeOku(CUSTOM_CHANNELS_KEY);
+    customChannels.push({ baslik: baslik, url: url });
+    listeYaz(CUSTOM_CHANNELS_KEY, customChannels);
+
+    if (titleInput) titleInput.value = "";
+    if (urlInput) urlInput.value = "";
+
+    kanalButonlariniCiz();
+    bildirimGoster("Yeni kanal eklendi: " + baslik);
+  }
+
+  function ozelVerileriTemizle() {
+    listeYaz(CUSTOM_MATCHES_KEY, []);
+    listeYaz(CUSTOM_CHANNELS_KEY, []);
+    objeYaz(MATCH_OVERRIDES_KEY, {});
+    acikDuzenlemeId = "";
+    kanalButonlariniCiz();
+    maclariCiz();
+    bildirimGoster("Özel eklenenler ve güncellemeler temizlendi.");
+  }
+
+  async function jsonDisaAktar() {
+    const payload = {
+      customMatches: listeOku(CUSTOM_MATCHES_KEY),
+      customChannels: listeOku(CUSTOM_CHANNELS_KEY),
+      matchOverrides: objeOku(MATCH_OVERRIDES_KEY)
+    };
+    const jsonText = JSON.stringify(payload, null, 2);
+    if (jsonBackupBox) jsonBackupBox.value = jsonText;
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(jsonText);
+        bildirimGoster("JSON yedeği kutuya yazıldı ve panoya kopyalandı.");
+        return;
+      }
+    } catch (e) {}
+    bildirimGoster("JSON yedeği kutuya oluşturuldu.");
+  }
+
+  function jsonIceAktar() {
+    if (!jsonBackupBox) return;
+    const raw = (jsonBackupBox.value || "").trim();
+    if (!raw) {
+      bildirimGoster("Önce kutuya geçerli bir JSON metni yapıştırın.");
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") {
+        bildirimGoster("Geçersiz JSON formatı.");
+        return;
+      }
+      if (Array.isArray(parsed.customMatches)) {
+        listeYaz(CUSTOM_MATCHES_KEY, parsed.customMatches);
+      }
+      if (Array.isArray(parsed.customChannels)) {
+        listeYaz(CUSTOM_CHANNELS_KEY, parsed.customChannels);
+      }
+      if (parsed.matchOverrides && typeof parsed.matchOverrides === "object" && !Array.isArray(parsed.matchOverrides)) {
+        objeYaz(MATCH_OVERRIDES_KEY, parsed.matchOverrides);
+      }
+      acikDuzenlemeId = "";
+      kanalButonlariniCiz();
+      maclariCiz();
+      bildirimGoster("JSON verileri başarıyla yüklendi.");
+    } catch (e) {
+      bildirimGoster("JSON ayrıştırılamadı; sözdizimini kontrol edin.");
+    }
+  }
+
+  async function siteyiPaylas() {
+    const shareUrl = window.location.href;
+    const shareText = "GOL TV Canlı Maç Merkezi • Telegram: @I_KERMELI";
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "GOL TV", text: shareText, url: shareUrl });
+        return;
+      } catch (e) {}
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        bildirimGoster("Site bağlantısı panoya kopyalandı.");
+        return;
+      }
+    } catch (e) {}
+    durumYaz("Bağlantı: " + shareUrl);
+  }
+
+  function baslat() {
+    kanalButonlariniCiz();
+
+    if (customUrlBtn && customUrlInput) {
+      customUrlBtn.addEventListener("click", function () {
+        yayiniAc(customUrlInput.value, "Özel Yayın Bağlantısı");
+      });
+      customUrlInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          yayiniAc(customUrlInput.value, "Özel Yayın Bağlantısı");
+        }
+      });
+    }
+
+    if (toggleAdminBtn && adminPanel) {
+      toggleAdminBtn.addEventListener("click", function () {
+        adminPanel.classList.toggle("open");
+      });
+    }
+
+    const addMatchBtn = document.getElementById("add-match-btn");
+    const addChannelBtn = document.getElementById("add-channel-btn");
+    const resetCustomBtn = document.getElementById("reset-custom-data-btn");
+    const exportJsonBtn = document.getElementById("export-json-btn");
+    const importJsonBtn = document.getElementById("import-json-btn");
+
+    if (addMatchBtn) addMatchBtn.addEventListener("click", yeniMacEkle);
+    if (addChannelBtn) addChannelBtn.addEventListener("click", yeniKanalEkle);
+    if (resetCustomBtn) resetCustomBtn.addEventListener("click", ozelVerileriTemizle);
+    if (exportJsonBtn) exportJsonBtn.addEventListener("click", jsonDisaAktar);
+    if (importJsonBtn) importJsonBtn.addEventListener("click", jsonIceAktar);
+
+    const filterBtns = document.querySelectorAll("[data-filter]");
+    for (let i = 0; i < filterBtns.length; i++) {
+      filterBtns[i].addEventListener("click", function () {
+        for (let j = 0; j < filterBtns.length; j++) {
+          filterBtns[j].classList.remove("active");
+        }
+        this.classList.add("active");
+        aktifKategori = this.dataset.filter;
+        maclariCiz();
+      });
+    }
+
+    if (searchField) searchField.addEventListener("input", maclariCiz);
+
+    const clearBtn = document.getElementById("clear-stream");
+    const fsBtn = document.getElementById("fullscreen-btn");
+    const shareBtn = document.getElementById("share-site-btn");
+
+    if (clearBtn) clearBtn.addEventListener("click", yayiniKapat);
+    if (fsBtn) fsBtn.addEventListener("click", tamEkranYap);
+    if (cinemaBtn) cinemaBtn.addEventListener("click", sinemaModuDegistir);
+    if (shareBtn) shareBtn.addEventListener("click", siteyiPaylas);
+
+    bugunkuTarihiYaz();
+    maclariCiz();
+    saatiGuncelle();
+    setInterval(saatiGuncelle, 1000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", baslat);
+  } else {
+    baslat();
+  }
+})();
+</script>
+</body>
+</html>
